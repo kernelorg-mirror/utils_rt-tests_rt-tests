@@ -1238,7 +1238,8 @@ void process_command_line(int argc, char **argv)
 			pi_info("doing %d inversion per group\n", inversions);
 			break;
 		case OPT_JSON:
-			strncpy(jsonfile, optarg, strnlen(optarg, MAX_PATH-1));
+			strncpy(jsonfile, optarg, MAX_PATH-1);
+		jsonfile[MAX_PATH-1] = '\0';
 			break;
 		case OPT_MLOCKALL:
 		case 'm':
