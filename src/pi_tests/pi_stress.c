@@ -134,8 +134,8 @@ int main(int argc, char **argv)
 	status = pthread_setschedparam(pthread_self(), admin_sa.sched_policy,
 				       &thread_param);
 	if (status) {
-		pi_error("%s: boosting to max priority: 0x%x\n", __func__,
-			 status);
+		pi_error("Failed to set real-time priority: %s\n", strerror(status));
+		pi_error("Please run with root privileges to set real-time priorities.\n");
 		return FAILURE;
 	}
 	/* block unwanted signals */
