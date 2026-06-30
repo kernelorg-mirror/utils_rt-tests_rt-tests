@@ -1092,6 +1092,11 @@ unsigned long parse_unsigned(const char *str)
 		exit(EXIT_FAILURE);
 	}
 
+	if (*p != '\0') {
+		pi_error("invalid number format: %s\n", str);
+		exit(EXIT_FAILURE);
+	}
+
 	return n;
 }
 
@@ -1106,6 +1111,11 @@ long parse_signed(const char *str)
 	if ((errno == ERANGE && (n == LONG_MAX || n == LONG_MIN))
 			|| (errno != 0 && n == 0)) {
 		pi_error("parsing number failed: %s\n", str);
+		exit(EXIT_FAILURE);
+	}
+
+	if (*p != '\0') {
+		pi_error("invalid number format: %s\n", str);
 		exit(EXIT_FAILURE);
 	}
 
@@ -1211,7 +1221,7 @@ void process_command_line(int argc, char **argv)
 			break;
 		case OPT_GROUPS:
 		case 'g':
-			ngroups = strtol(optarg, NULL, 10);
+			ngroups = parse_signed(optarg);
 			if (ngroups > num_processors) {
 				pi_error("the number of groups cannot exceed the number of online processors (%ld)\n", num_processors);
 				exit(-1);
@@ -1224,7 +1234,7 @@ void process_command_line(int argc, char **argv)
 			break;
 		case OPT_INVERSIONS:
 		case 'i':
-			inversions = strtol(optarg, NULL, 10);
+			inversions = parse_signed(optarg);
 			pi_info("doing %d inversion per group\n", inversions);
 			break;
 		case OPT_JSON:
