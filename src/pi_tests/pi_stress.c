@@ -605,13 +605,16 @@ void *low_priority(void *arg)
 	}
 	set_shutdown_flag();
 	pi_debug("low_priority[%d]: entering done barrier\n", p->id);
-	/* wait for all threads to finish */
-	status = pthread_barrier_wait(&all_threads_done);
-	if (status && status != PTHREAD_BARRIER_SERIAL_THREAD) {
-		pi_error
-		    ("low_priority[%d]: pthread_barrier_wait(all_threads_done): %x",
-		     p->id, status);
-		return NULL;
+
+	if (have_errors == 0) {
+		/* wait for all threads to finish */
+		status = pthread_barrier_wait(&all_threads_done);
+		if (status && status != PTHREAD_BARRIER_SERIAL_THREAD) {
+			pi_error
+			    ("low_priority[%d]: pthread_barrier_wait(all_threads_done): %x",
+			     p->id, status);
+			return NULL;
+		}
 	}
 	pi_debug("low_priority[%d]: exiting\n", p->id);
 	return NULL;
