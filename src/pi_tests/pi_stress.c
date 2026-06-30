@@ -209,7 +209,7 @@ int main(int argc, char **argv)
 		pi_info("waiting for all threads to complete\n");
 		status = pthread_barrier_wait(&all_threads_done);
 		if (status && status != PTHREAD_BARRIER_SERIAL_THREAD) {
-			pi_error("%s: pthread_barrier_wait(all_threads_ready): 0x%x\n", __func__, status);
+			pi_error("%s: pthread_barrier_wait(all_threads_done): 0x%x\n", __func__, status);
 			return FAILURE;
 		}
 		pi_info("All threads terminated!\n");
@@ -743,7 +743,7 @@ void *high_priority(void *arg)
 		status = sched_setaffinity(0, sizeof(cpu_set_t), &cpu_mask);
 		if (status < 0) {
 			pi_error
-			    ("high_priority[%d]: set cpu affinity*dl): %x\n",
+			    ("high_priority[%d]: set cpu affinity (dl): %x\n",
 			    p->id, status);
 			return NULL;
 		}
@@ -805,7 +805,7 @@ void *high_priority(void *arg)
 			}
 			pthread_mutex_unlock(&shutdown_mtx);
 		}
-		pi_debug("high_priority[%d]: entering start state (%d)\n", p->id,
+		pi_debug("high_priority[%d]: entering start state (%lu)\n", p->id,
 		      count++);
 		status = pthread_barrier_wait(&p->start_barrier);
 		if (status && status != PTHREAD_BARRIER_SERIAL_THREAD) {
