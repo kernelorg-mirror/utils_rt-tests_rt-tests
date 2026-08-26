@@ -157,7 +157,7 @@ struct thread_stat {
 	unsigned long smi_count;
 };
 
-static pthread_mutex_t trigger_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_mutex_t trigger_lock;
 
 static int trigger = 0;	/* Record spikes > trigger, 0 means don't record */
 static int trigger_list_size = 1024;	/* Number of list nodes */
@@ -1986,6 +1986,7 @@ int main(int argc, char **argv)
 	pthread_mutexattr_setprotocol(&mattr, PTHREAD_PRIO_INHERIT);
 	pthread_mutex_init(&refresh_on_max_lock, &mattr);
 	pthread_mutex_init(&break_thread_id_lock, &mattr);
+	pthread_mutex_init(&trigger_lock, &mattr);
 
 	/* lock all memory (prevent swapping) */
 	if (lockall)
