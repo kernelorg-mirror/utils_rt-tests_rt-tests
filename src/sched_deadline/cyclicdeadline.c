@@ -633,7 +633,7 @@ static u64 get_time_us(void)
 static void print_hist(FILE *fp, struct sched_data *sd, int nthreads)
 {
 	int i;
-	unsigned long maxmax, alloverflows;
+	unsigned long maxmax;
 
 	fprintf(fp, "# Histogram\n");
 	for (i = 0; i < histogram; i++) {
@@ -661,10 +661,8 @@ static void print_hist(FILE *fp, struct sched_data *sd, int nthreads)
 	}
 	fprintf(fp, "\n");
 	fprintf(fp, "# Histogram Overflows:");
-	alloverflows = 0;
 	for (i = 0; i < nthreads; i++) {
 		fprintf(fp, " %05lu", sd[i].stat.hist->oflow_count);
-		alloverflows += sd[i].stat.hist->oflow_count;
 	}
 	fprintf(fp, "\n");
 
