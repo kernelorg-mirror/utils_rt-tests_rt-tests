@@ -68,9 +68,27 @@ static void ftrace_write(const char *fmt, ...)
 	n = vsnprintf(buff, BUFSIZ, fmt, ap);
 	va_end(ap);
 
+	/*
+	 * vsnprintf() returns the number of characters it would have
+	 * written; clamp it so we never hand write() a length past the
+	 * end of buff.
+	 */
+	if (n >= BUFSIZ)
+		n = BUFSIZ - 1;
+
 	ret = write(mark_fd, buff, n);
-	if (ret < 0)
-		fprintf(stderr, "%s: write failed\n", __func__);
+	if (ret < 0) {
+		/*
+		 * The trace marker is a best-effort diagnostic aid. If the
+		 * write fails (e.g. tracefs not writable, markers disabled),
+		 * report it once and stop trying, rather than flooding stderr
+		 * for every marker for the rest of the run.
+		 */
+		fprintf(stderr, "%s: write to trace_marker failed: %s\n",
+			__func__, strerror(errno));
+		close(mark_fd);
+		mark_fd = -1;
+	}
 }
 
 #define nano2sec(nan) (nan / 1000000000ULL)
